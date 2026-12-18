@@ -13,6 +13,7 @@ import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkMaxConfig;
 
 import edu.wpi.first.wpilibj.drive.DifferentialDrive;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
@@ -58,34 +59,34 @@ public class DriveSubsystem extends SubsystemBase {
     // The current limit helps prevent trippingbreakers.
     // set up followers and leaders for the drivetrain, and invert the left side
     SparkMaxConfig leftLeaderConfig = new SparkMaxConfig();
-    leftLeaderConfig.inverted(true);
+    leftLeaderConfig.inverted(false);
     leftLeaderConfig.voltageCompensation(12);
     leftLeaderConfig.smartCurrentLimit(DRIVE_MOTOR_CURRENT_LIMIT);
     leftLeader.configure(leftLeaderConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
 
     SparkMaxConfig leftFollowerConfig = new SparkMaxConfig();
     leftFollowerConfig.follow(leftLeader);
-    leftFollowerConfig.inverted(true);
+    leftFollowerConfig.inverted(false);
     leftFollowerConfig.voltageCompensation(12);
     leftFollowerConfig.smartCurrentLimit(DRIVE_MOTOR_CURRENT_LIMIT);
     leftFollower.configure(leftFollowerConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
 
     SparkMaxConfig rightLeaderConfig = new SparkMaxConfig();
-    rightLeaderConfig.inverted(false);
+    rightLeaderConfig.inverted(true);
     rightLeaderConfig.voltageCompensation(12);
     rightLeaderConfig.smartCurrentLimit(DRIVE_MOTOR_CURRENT_LIMIT);
     rightLeader.configure(rightLeaderConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
 
     SparkMaxConfig rightFollowerConfig = new SparkMaxConfig();
     rightFollowerConfig.follow(rightLeader);
-    rightFollowerConfig.inverted(false);
+    rightFollowerConfig.inverted(true);
     rightFollowerConfig.voltageCompensation(12);
     rightFollowerConfig.smartCurrentLimit(DRIVE_MOTOR_CURRENT_LIMIT);
     rightFollower.configure(rightFollowerConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
   }
 
   @Override
-  public void periodic() {
+  public void periodic() { //System.out.println("y="+xSpeed.getAsDouble());
     // This method will be called once per scheduler run
   }
 
@@ -96,8 +97,10 @@ public class DriveSubsystem extends SubsystemBase {
   
   // Command factory to create command to drive the robot with joystick inputs.
   public Command driveArcade(DoubleSupplier xSpeed, DoubleSupplier zRotation) {
+    SmartDashboard.putNumber("Driving Forward", xSpeed.getAsDouble());
+    SmartDashboard.putNumber("Rotating", zRotation.getAsDouble());
     return this.run(
-        () -> diffDrive.arcadeDrive(xSpeed.getAsDouble(), zRotation.getAsDouble()));
+        () -> diffDrive.arcadeDrive(xSpeed.getAsDouble(), zRotation.getAsDouble(), true));
   }
 
 }
