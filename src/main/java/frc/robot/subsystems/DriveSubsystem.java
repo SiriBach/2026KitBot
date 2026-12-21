@@ -13,9 +13,12 @@ import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkMaxConfig;
 
 import edu.wpi.first.wpilibj.drive.DifferentialDrive;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+
+// import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.networktables.NetworkTable;
+import edu.wpi.first.networktables.NetworkTableInstance;
 
 public class DriveSubsystem extends SubsystemBase {
   /** Creates a new DriveSubsystem. */
@@ -34,7 +37,15 @@ public class DriveSubsystem extends SubsystemBase {
 
   private final DifferentialDrive diffDrive;
 
+  private NetworkTable dashboardTable;
+
   public DriveSubsystem() {
+
+    // Get the default NetworkTable instance
+    // Connect to the "Elastic" table (Elastic Dashboard listens here)
+    NetworkTableInstance inst = NetworkTableInstance.getDefault();
+    dashboardTable = inst.getTable("Elastic");
+
     // create brushless motors for drive (we're using NEOs)
     leftLeader = new SparkMax(LEFT_LEADER_CAN_ID, MotorType.kBrushless);
     leftFollower = new SparkMax(LEFT_FOLLOWER_CAN_ID, MotorType.kBrushless);
@@ -86,19 +97,19 @@ public class DriveSubsystem extends SubsystemBase {
   }
 
   @Override
-  public void periodic() { //System.out.println("y="+xSpeed.getAsDouble());
+  public void periodic() {
     // This method will be called once per scheduler run
+    dashboardTable.getEntry("Left Leader Speed").setDouble(leftLeader.get());
+    dashboardTable.getEntry("Right Leader Speed").setDouble(rightLeader.get());
   }
 
   @Override
   public void simulationPeriodic() {
     // This method will be called once per scheduler run during simulation
   }
-  
+
   // Command factory to create command to drive the robot with joystick inputs.
   public Command driveArcade(DoubleSupplier xSpeed, DoubleSupplier zRotation) {
-    SmartDashboard.putNumber("Driving Forward", xSpeed.getAsDouble());
-    SmartDashboard.putNumber("Rotating", zRotation.getAsDouble());
     return this.run(
         () -> diffDrive.arcadeDrive(xSpeed.getAsDouble(), zRotation.getAsDouble(), true));
   }
